@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Halfway to Forever 💗</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+  background:linear-gradient(135deg,#ffd6e7,#fff0f6,#f7d9ff);
+  color:#5a2440;
+  overflow-x:hidden;
+}
+
+.screen{
+  min-height:100vh;
+  display:none;
+  place-items:center;
+  padding:24px;
+  position:relative;
+}
+
+.screen.active{
+  display:grid;
+}
+
+.card{
+  width:min(430px,94vw);
+  background:rgba(255,255,255,.88);
+  border-radius:28px;
+  padding:28px;
+  text-align:center;
+  box-shadow:0 18px 55px rgba(112,40,75,.18);
+}
+
+h1{
+  margin:8px 0 12px;
+  font-size:32px;
+}
+
+h2{
+  font-size:26px;
+}
+
+p{
+  line-height:1.6;
+}
+
+button{
+  border:0;
+  border-radius:999px;
+  padding:13px 21px;
+  margin:7px;
+  font-size:15px;
+  font-weight:700;
+  background:#e95f91;
+  color:white;
+  cursor:pointer;
+  box-shadow:0 8px 18px rgba(190,55,105,.22);
+}
+
+button.secondary{
+  background:#fff;
+  color:#c44575;
+  border:2px solid #f2a1be;
+}
+
+button:active{
+  transform:scale(.97);
+}
+
+/* ENVELOPE */
+
+.envelope{
+  width:230px;
+  height:155px;
+  margin:20px auto;
+  position:relative;
+  cursor:pointer;
+  background:#f49ab8;
+  border-radius:12px;
+  box-shadow:0 14px 30px rgba(160,60,100,.2);
+}
+
+.envelope:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:#f7b1c8;
+  clip-path:polygon(0 0,50% 55%,100% 0);
+  border-radius:12px;
+  transition:.6s;
+}
+
+.envelope.open:before{
+  transform:rotateX(180deg);
+  transform-origin:top;
+}
+
+.letter{
+  display:none;
+  text-align:left;
+  background:#fffafc;
+  padding:20px;
+  border-radius:18px;
+  margin-top:18px;
+  border:1px solid #ffd1df;
+}
+
+.letter.show{
+  display:block;
+  animation:fade .7s;
+}
+
+@keyframes fade{
+  from{
+    opacity:0;
+    transform:translateY(10px);
+  }
+  to{
+    opacity:1;
+    transform:none;
+  }
+}
+
+/* GAME */
+
+#gameArea{
+  width:min(420px,94vw);
+  height:440px;
+  position:relative;
+  overflow:hidden;
+  border-radius:24px;
+  background:linear-gradient(#1b1634,#3c235c 55%,#7b416e);
+  border:3px solid #fff;
+  box-shadow:0 20px 50px rgba(50,20,70,.3);
+}
+
+.star{
+  position:absolute;
+  width:3px;
+  height:3px;
+  background:white;
+  border-radius:50%;
+  opacity:.8;
+}
+
+.heart{
+  position:absolute;
+  font-size:30px;
+  cursor:pointer;
+  user-select:none;
+  animation:float 1.8s linear forwards;
+}
+
+@keyframes float{
+  from{
+    transform:translateY(0) rotate(0);
+  }
+  to{
+    transform:translateY(470px) rotate(180deg);
+    opacity:.1;
+  }
+}
+
+.score{
+  font-size:20px;
+  font-weight:800;
+  margin:8px;
+}
+
+/* QUIZ */
+
+.quiz button{
+  display:block;
+  width:100%;
+  margin:9px 0;
+}
+
+.result{
+  min-height:25px;
+  font-weight:700;
+}
+
+/* MOON */
+
+.moon{
+  width:190px;
+  height:190px;
+  border-radius:50%;
+  margin:15px auto 25px;
+  background:#fff7d1;
+  box-shadow:0 0 55px rgba(255,247,209,.85);
+  position:relative;
+}
+
+.moon:after{
+  content:"";
+  position:absolute;
+  width:190px;
+  height:190px;
+  border-radius:50%;
+  background:#241b43;
+  left:55px;
+  top:-12px;
+}
+
+/* CELEBRATION */
+
+.celebration{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:20;
+  place-items:center;
+  overflow:hidden;
+  background:rgba(20,8,30,.82);
+}
+
+.celebration.show{
+  display:grid;
+}
+
+.celebrationCard{
+  width:min(390px,90vw);
+  padding:32px 24px;
+  text-align:center;
+  background:linear-gradient(145deg,#fff7fb,#ffe0ed);
+  border-radius:30px;
+  box-shadow:0 0 70px rgba(255,150,205,.7);
+  position:relative;
+  z-index:3;
+  animation:pop .7s ease;
+}
+
+.bigHeart{
+  font-size:70px;
+  animation:beat 1s infinite;
+}
+
+@keyframes pop{
+  from{
+    transform:scale(.5);
+    opacity:0;
+  }
+  to{
+    transform:scale(1);
+    opacity:1;
+  }
+}
+
+@keyframes beat{
+  50%{
+    transform:scale(1.18);
+  }
+}
+
+.from{
+  font-size:14px;
+  margin-top:20px;
+}
+
+.spark{
+  position:absolute;
+  font-size:24px;
+  animation:burst 1.8s ease-out forwards;
+}
+
+@keyframes burst{
+  0%{
+    transform:translate(0,0) scale(.3);
+    opacity:1;
+  }
+
+  100%{
+    transform:translate(var(--x),var(--y)) scale(1.2);
+    opacity:0;
+  }
+}
+
+.small{
+  font-size:13px;
+  opacity:.7;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HOME -->
+
+<section id="home" class="screen active">
+
+  <div class="card">
+
+    <div style="font-size:52px">💗</div>
+
+    <h1>Halfway to Forever</h1>
+
+    <p>
+      A tiny interactive surprise made for a very special day.
+    </p>
+
+    <button onclick="go('card')">
+      Open the surprise ✨
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- CARD -->
+
+<section id="card" class="screen">
+
+  <div class="card">
+
+    <h2>There is a letter inside 💌</h2>
+
+    <div
+      id="env"
+      class="envelope"
+      onclick="openLetter()">
+    </div>
+
+    <div id="letter" class="letter">
+
+      <p>
+        <b>Yes, here we are — half a year together.</b>
+      </p>
+
+      <p>
+        I wanna spend my whole life with you and keep making
+        memories together. These six months have given me so many
+        moments I'll remember.
+      </p>
+
+      <p>
+        And now... there is a little game waiting for you. 🎮
+      </p>
+
+    </div>
+
+    <button
+      id="playBtn"
+      style="display:none"
+      onclick="go('game')">
+
+      Play the mini game 🎮
+
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- GAME -->
+
+<section id="game" class="screen">
+
+  <div class="card">
+
+    <h2>Catch 10 hearts 💕</h2>
+
+    <p>
+      Tap the falling hearts before they disappear.
+    </p>
+
+    <div class="score">
+      Score:
+      <span id="score">0</span>/10
+    </div>
+
+    <div id="gameArea"></div>
+
+    <button
+      class="secondary"
+      onclick="startGame()">
+
+      Restart
+
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- QUIZ -->
+
+<section id="quiz" class="screen">
+
+  <div class="card quiz">
+
+    <h2>Bonus round 🌷</h2>
+
+    <p>
+      Pick the answer that feels most like your story.
+    </p>
+
+    <p>
+      <b>What's the best part of six months?</b>
+    </p>
+
+    <button onclick="answer(true)">
+      All the little memories
+    </button>
+
+    <button onclick="answer(true)">
+      Laughing over random things
+    </button>
+
+    <button onclick="answer(true)">
+      Having someone to share moments with
+    </button>
+
+    <div
+      id="quizResult"
+      class="result">
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- SHAYARI -->
+
+<section id="shayari" class="screen">
+
+  <div class="card">
+
+    <div style="font-size:46px">
+      🌸
+    </div>
+
+    <h2>
+      A little something from me...
+    </h2>
+
+    <div
+      class="letter show"
+      style="text-align:center">
+
+      <p>
+
+        “Sab kuch aur kuch na kuch samjhenge log,<br>
+
+        Tujhe sab daga de denge tujhe keh ke tu hai khaas.<br>
+
+        Lekin mere liye hai tu —<br>
+
+        <b>shuru ke do alfaaz.</b>” ❤️
+
+      </p>
+
+    </div>
+
+    <button onclick="go('final')">
+      One last question 💗
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- FINAL QUESTION -->
+
+<section id="final" class="screen">
+
+  <div class="card">
+
+    <div class="moon"></div>
+
+    <h1>
+      One last question 💗
+    </h1>
+
+    <p>
+      Wanna be together for whole life?
+    </p>
+
+    <button onclick="sayYes()">
+      YES 💖
+    </button>
+
+    <button
+      class="secondary"
+      id="noBtn"
+      onclick="sayNo()">
+
+      NO 🙈
+
+    </button>
+
+    <p
+      id="noMessage"
+      class="result">
+    </p>
+
+  </div>
+
+</section>
+
+
+<!-- YES CELEBRATION -->
+
+<div id="celebration" class="celebration">
+
+  <div class="fireworks"></div>
+
+  <div class="celebrationCard">
+
+    <div class="bigHeart">
+      💗
+    </div>
+
+    <h1>
+      Happy Anniversary! 🎆
+    </h1>
+
+    <p>
+      I love you madam ji ❤️
+    </p>
+
+    <p class="from">
+      By Rushaan Khan
+      <br>
+      to Dhanashree Rushaan Khan
+    </p>
+
+    <button onclick="closeCelebration()">
+      💖
+    </button>
+
+  </div>
+
+</div>
+
+
+<script>
+
+/* IMPORTANT:
+   Shayari is included here so navigation works correctly.
+*/
+
+const screens=[
+  "home",
+  "card",
+  "game",
+  "quiz",
+  "shayari",
+  "final"
+];
+
+
+function go(id){
+
+  screens.forEach(function(screen){
+
+    document
+      .getElementById(screen)
+      .classList
+      .remove("active");
+
+  });
+
+  document
+    .getElementById(id)
+    .classList
+    .add("active");
+
+  if(id==="game"){
+    startGame();
+  }
+
+}
+
+
+/* LETTER */
+
+function openLetter(){
+
+  document
+    .getElementById("env")
+    .classList
+    .add("open");
+
+  document
+    .getElementById("letter")
+    .classList
+    .add("show");
+
+  document
+    .getElementById("playBtn")
+    .style
+    .display="inline-block";
+
+}
+
+
+/* GAME */
+
+let score=0;
+let timer;
+
+
+function startGame(){
+
+  clearInterval(timer);
+
+  const area=
+    document.getElementById("gameArea");
+
+  area.innerHTML="";
+
+  score=0;
+
+  document
+    .getElementById("score")
+    .textContent=score;
+
+
+  /* stars */
+
+  for(let i=0;i<28;i++){
+
+    const star=
+      document.createElement("span");
+
+    star.className="star";
+
+    star.style.left=
+      Math.random()*100+"%";
+
+    star.style.top=
+      Math.random()*90+"%";
+
+    area.appendChild(star);
+
+  }
+
+
+  /* falling hearts */
+
+  timer=setInterval(function(){
+
+    if(score>=10){
+
+      clearInterval(timer);
+      return;
+
+    }
+
+
+    const heart=
+      document.createElement("div");
+
+    heart.className="heart";
+
+    heart.textContent=
+      Math.random()>.5
+      ? "💗"
+      : "💖";
+
+
+    heart.style.left=
+      (5+Math.random()*85)+"%";
+
+    heart.style.top="-40px";
+
+    heart.style.animationDuration=
+      (1.4+Math.random()*1.3)+"s";
+
+
+    heart.onclick=function(){
+
+      score++;
+
+      document
+        .getElementById("score")
+        .textContent=score;
+
+      heart.remove();
+
+
+      if(score>=10){
+
+        clearInterval(timer);
+
+        setTimeout(function(){
+
+          go("quiz");
+
+        },500);
+
+      }
+
+    };
+
+
+    heart.addEventListener(
+      "animationend",
+      function(){
+        heart.remove();
+      }
+    );
+
+
+    area.appendChild(heart);
+
+  },420);
+
+}
+
+
+/* QUIZ */
+
+function answer(ok){
+
+  document
+    .getElementById("quizResult")
+    .textContent=
+      "Correct. The next page is unlocked ✨";
+
+
+  setTimeout(function(){
+
+    go("shayari");
+
+  },800);
+
+}
+
+
+/* YES */
+
+function sayYes(){
+
+  const celebration=
+    document.getElementById("celebration");
+
+  celebration
+    .classList
+    .add("show");
+
+  launchFireworks();
+
+}
+
+
+/* NO */
+
+function sayNo(){
+
+  const msg=
+    document.getElementById("noMessage");
+
+  msg.textContent=
+    "Hmm... maybe try that question again 😭💗";
+
+
+  const btn=
+    document.getElementById("noBtn");
+
+  btn.style.transform=
+    `translate(
+      ${(Math.random()*100)-50}px,
+      ${(Math.random()*60)-30}px
+    )`;
+
+}
+
+
+/* FIREWORKS */
+
+function launchFireworks(){
+
+  const box=
+    document.querySelector(".fireworks");
+
+  box.innerHTML="";
+
+
+  for(let i=0;i<70;i++){
+
+    const spark=
+      document.createElement("span");
+
+    spark.className="spark";
+
+    spark.textContent=
+      ["✨","💗","💖","🎆","🌸"]
+      [Math.floor(Math.random()*5)];
+
+
+    spark.style.left="50%";
+    spark.style.top="50%";
+
+
+    spark.style.setProperty(
+      "--x",
+      `${(Math.random()*2-1)*45}vw`
+    );
+
+
+    spark.style.setProperty(
+      "--y",
+      `${(Math.random()*2-1)*45}vh`
+    );
+
+
+    spark.style.animationDelay=
+      (Math.random()*.7)+"s";
+
+
+    box.appendChild(spark);
+
+  }
+
+}
+
+
+/* CLOSE CELEBRATION */
+
+function closeCelebration(){
+
+  document
+    .getElementById("celebration")
+    .classList
+    .remove("show");
+
+}
+
+</script>
+
+</body>
+</html>
